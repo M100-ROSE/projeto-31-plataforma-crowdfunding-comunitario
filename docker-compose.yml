@@ -1,0 +1,31 @@
+services:
+  backend:
+    build: ./backend
+    container_name: crowdfunding-backend
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      DATA_DIR: /app/data
+      CORS_ORIGINS: "*"
+      # PSEUDO_KEY: troque-por-uma-chave-forte
+    volumes:
+      - crowdfunding-data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # O FastAPI roda na 8000; o Next.js roda na 3000.
+        # NEXT_PUBLIC_* é embutido no bundle do navegador em tempo de build.
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: crowdfunding-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  crowdfunding-data:
